@@ -1,0 +1,139 @@
+/* Mara and the Moonlight Loaf — painted night-bakery look, warm gold on deep blue. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #17122e; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f2ead8;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+#stage {
+  width: 1280px; height: 480px;
+  display: flex; flex-direction: column;
+  background: #241d45;
+  box-shadow: 0 0 60px rgba(0,0,0,0.6);
+  position: relative;
+  transform-origin: center center;
+}
+#topbar {
+  height: 34px; flex: 0 0 34px;
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 12px;
+  background: linear-gradient(#3a2f66, #2c2450);
+  border-bottom: 2px solid #c9a227;
+  font-size: 15px;
+}
+#title { font-weight: bold; color: #ffe9b0; letter-spacing: 0.5px; white-space: nowrap; }
+#objective { color: #cbb8ff; font-style: italic; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#topbtns { display: flex; gap: 8px; }
+#topbtns button {
+  font-family: inherit; font-size: 13px;
+  background: #4a3a7a; color: #ffe9b0;
+  border: 1px solid #c9a227; border-radius: 6px;
+  padding: 3px 10px; cursor: pointer;
+}
+#topbtns button:hover { background: #5d4a99; }
+#topbtns button:focus-visible { outline: 2px solid #ffe9b0; outline-offset: 2px; }
+
+#scene { width: 1280px; height: 336px; flex: 0 0 336px; display: block; background: #2b2a55; }
+
+/* Hotspots: a dashed gold ring that pulses gently, brightens on hover/focus, label appears. */
+.hotspot { cursor: pointer; outline: none; }
+.hotspot .halo {
+  fill: rgba(255, 233, 176, 0.06);
+  stroke: #ffd94d; stroke-width: 2.5; stroke-dasharray: 7 6;
+  opacity: 0.55; transition: opacity 0.15s ease, stroke-width 0.15s ease;
+  animation: haloPulse 2.2s ease-in-out infinite;
+}
+@keyframes haloPulse { 0%,100% { opacity: 0.4; } 50% { opacity: 0.75; } }
+.hotspot:hover .halo, .hotspot:focus-visible .halo, .hotspot.kb-focus .halo {
+  opacity: 1; stroke-width: 4; fill: rgba(255, 233, 176, 0.16);
+}
+.hotspot .hotlabel {
+  font-family: Georgia, serif; font-size: 15px; font-weight: bold;
+  fill: #ffe9b0; text-anchor: middle;
+  paint-order: stroke; stroke: #1a1030; stroke-width: 4;
+  opacity: 0; transition: opacity 0.15s ease; pointer-events: none;
+}
+.hotspot:hover .hotlabel, .hotspot:focus-visible .hotlabel, .hotspot.kb-focus .hotlabel { opacity: 1; }
+.hotspot:active .halo { stroke: #fff6cf; }
+
+/* Dialogue bar */
+#dialogue {
+  flex: 0 0 56px; height: 56px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 14px;
+  background: linear-gradient(#1d1738, #241d45);
+  border-top: 2px solid #c9a227;
+  cursor: pointer;
+}
+#speaker {
+  flex: 0 0 auto; min-width: 74px; text-align: center;
+  background: #c0392b; color: #fff6e0;
+  border-radius: 8px; padding: 5px 10px;
+  font-weight: bold; font-size: 15px;
+}
+#dialogueText { flex: 1; font-size: 17px; line-height: 1.35; color: #fff6e0; }
+#dialogueHint { flex: 0 0 auto; font-size: 11px; color: #9a8fc9; font-style: italic; }
+
+/* Inventory strip */
+#inventoryBar {
+  flex: 0 0 54px; height: 54px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 5px 14px;
+  background: #17122e;
+  border-top: 1px solid #4a3a7a;
+}
+#invLabel { font-weight: bold; color: #ffe9b0; font-size: 15px; white-space: nowrap; }
+#slots { display: flex; gap: 8px; }
+.slot {
+  width: 42px; height: 42px;
+  border: 2px dashed #6b5a9a; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  background: #241d45; cursor: default; position: relative;
+}
+.slot.filled { border-style: solid; border-color: #c9a227; cursor: pointer; background: #3a2f66; }
+.slot.filled:hover { background: #4a3a7a; }
+.slot.selected { border-color: #fff6cf; box-shadow: 0 0 0 2px #ffd94d, 0 0 14px rgba(255,217,77,0.7); }
+.slot .itemIcon { font-size: 24px; line-height: 1; }
+.slot .itemName {
+  position: absolute; left: 50%; bottom: -1px; transform: translate(-50%, 100%);
+  font-size: 11px; color: #ffe9b0; white-space: nowrap; display: none; z-index: 5;
+}
+.slot.filled:hover .itemName { display: block; }
+.slot .keyHint {
+  position: absolute; top: -7px; right: -5px;
+  font-size: 10px; background: #c9a227; color: #17122e;
+  border-radius: 4px; padding: 0 4px; font-weight: bold;
+}
+#selectedHint { flex: 1; font-size: 13px; color: #cbb8ff; font-style: italic; }
+
+/* Overlays */
+#helpOverlay, #winOverlay {
+  position: absolute; inset: 0; z-index: 10;
+  background: rgba(16, 10, 38, 0.72);
+  display: flex; align-items: center; justify-content: center;
+}
+#helpOverlay[hidden], #winOverlay[hidden] { display: none; }
+#helpCard, #winCard {
+  width: 560px; max-width: 90%;
+  background: linear-gradient(#2e2456, #241d45);
+  border: 2px solid #c9a227; border-radius: 14px;
+  padding: 22px 26px; box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+#helpCard h2, #winCard h2 { color: #ffe9b0; margin-bottom: 10px; font-size: 22px; }
+#helpCard p, #winCard p { font-size: 16px; line-height: 1.5; margin-bottom: 10px; }
+#helpCard button, #winCard button {
+  font-family: inherit; font-size: 16px; font-weight: bold;
+  background: #c0392b; color: #fff6e0;
+  border: none; border-radius: 8px; padding: 9px 20px; cursor: pointer;
+}
+#helpCard button:hover, #winCard button:hover { background: #d94a3a; }
+#winCard { text-align: center; border-color: #ffd94d; }
+#winStats { color: #cbb8ff; font-style: italic; }
+
+/* Moonbeam + fire transitions */
+#moonbeam { transition: opacity 0.9s ease; }
+#ovenFire { transition: opacity 0.6s ease; }
+#sackSparkle { transition: opacity 0.6s ease; }
+#doughInBowl { transition: opacity 0.5s ease; }
